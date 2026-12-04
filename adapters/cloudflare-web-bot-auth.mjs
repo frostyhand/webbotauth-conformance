@@ -6,7 +6,9 @@
 // resolver below follows the current draft: the Signature-Agent member value is
 // fetched directly as a JWK Set, and the key is chosen by keyid within that set.
 // Because that lookup is written here and not in the library, run the suite
-// against this adapter with --skip-directory: D cases would test this file.
+// against this adapter with --skip-directory when the point is to test the
+// library: D cases would test this file. (`wbac quickstart --demo` keeps the D
+// cases, as a reference run of a lookup that follows the draft.)
 //
 //   node adapters/cloudflare-web-bot-auth.mjs [port]
 import { createServer } from 'node:http';
@@ -30,8 +32,9 @@ async function resolve(candidate) {
   if (!uri.startsWith('https://')) throw new KeyLookupError('Signature-Agent must use https');
   let jwks;
   try {
-    const res = await fetch(uri, { signal: AbortSignal.timeout(3000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // The draft: no automatic redirects, and any status other than 200 is a discovery failure.
+    const res = await fetch(uri, { signal: AbortSignal.timeout(3000), redirect: 'manual' });
+    if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
     jwks = await res.json();
   } catch (e) { throw new KeyLookupError(`directory fetch failed: ${e.message}`); }
   const jwk = jwks?.keys?.find((k) => k.kid === candidate.keyid);
@@ -48,7 +51,8 @@ createServer(async (req, res) => {
   try {
     const result = await verify(new Request(url, { headers }), { resolver });
     outcome = 'verified';
-    identity = result.signatureAgent?.uri;
+    // The identifier is the resolved URL with any query discarded.
+    identity = result.signatureAgent?.uri?.split('?')[0];
   } catch (e) {
     outcome = lookupFailed || e instanceof KeyLookupError || e?.cause instanceof KeyLookupError ? 'unverified' : 'invalid';
     reason = String(e?.message ?? e).slice(0, 200);

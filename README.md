@@ -2,11 +2,32 @@
 
 An open, implementation-neutral conformance suite for **verifiers** of [Web Bot Auth](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/), the IETF draft that lets automated clients (crawlers, bots and agents) sign HTTP requests with [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421) message signatures and publish their keys in a directory.
 
-**Status: prototype.** The runner has 21 verifier cases and a checker for signed requests from clients. The December 2026 interop round ran it against all 15 implementations listed in the draft: see [results/2026-12/FINDINGS.md](results/2026-12/FINDINGS.md) and [MATRIX.md](results/2026-12/MATRIX.md), and [interop/](interop/README.md) to reproduce. The first runs (November 2026) are in [results/](results/README.md). The full plan is in [PLAN.md](PLAN.md). Comments and issues are welcome.
+**Status: prototype.** The runner has 22 verifier cases and a checker for signed requests from clients. The December 2026 interop round ran it against all 15 implementations listed in the draft: see [results/2026-12/FINDINGS.md](results/2026-12/FINDINGS.md) and [MATRIX.md](results/2026-12/MATRIX.md), and [interop/](interop/README.md) to reproduce. The first runs (November 2026) are in [results/](results/README.md). The full plan is in [PLAN.md](PLAN.md). Comments and issues are welcome.
 
-## Try the prototype
+## Quick start (nothing to host)
 
-Requires Node.js 22 or later.
+Requires Node.js 22 or later and `openssl` on your PATH.
+
+```bash
+npm install
+node bin/wbac.mjs quickstart --demo
+```
+
+This makes two throwaway key sets and a local test CA in `.wbac/`, serves the key sets from a scripted key directory on `https://localhost:9443`, starts a demo verifier (Cloudflare's `web-bot-auth` library behind [adapters/cloudflare-web-bot-auth.mjs](adapters/cloudflare-web-bot-auth.mjs)) and runs every case against it. It takes a few seconds.
+
+To test your own verifier, start it so that it trusts `.wbac/pki/ca.crt` (the command prints how for Node.js, Go, Python and Rust) and may fetch from localhost, then:
+
+```bash
+node bin/wbac.mjs quickstart --target http://localhost:8080/protected
+```
+
+Without `--target`, the directory stays up and the command prints the keys files to use with `wbac run`. The keys and the CA are kept in `.wbac/` between runs, so the CA only has to be trusted once. To serve the key sets to verifiers on other machines (at a hackathon table, say), pass `--host` with a name or address they can reach; the certificate is reissued for it.
+
+The directory also serves the misbehaving variants the D cases need (a redirect, a non-200 status) and logs every fetch at `/_log`, so you can see what your verifier actually fetched.
+
+## Host your own key sets
+
+For verifiers that cannot reach your machine, such as a CDN rule in production, host the key sets yourself:
 
 ```bash
 npm install

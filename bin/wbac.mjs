@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // wbac: Web Bot Auth conformance runner (prototype).
 //
+//   wbac quickstart [--demo | --target URL] [--host NAME] [--port N] [--dir DIR]
+//       Serves throwaway key sets from a local HTTPS directory (test CA in DIR,
+//       default .wbac/) and runs the suite. --demo also starts a bundled verifier.
 //   wbac keygen --out keys/a.private.json [--no-rsa]
 //       Writes private test keys and prints the public JWK Set to host.
 //   wbac run --target URL --keys-a FILE [--keys-b FILE] [--identity-field NAME]
@@ -11,6 +14,7 @@ import { dirname } from 'node:path';
 import { generateKeys } from '../src/keys.mjs';
 import { runSuite } from '../src/run.mjs';
 import { toMarkdown } from '../src/report.mjs';
+import { quickstart } from '../src/quickstart.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const args = {};
@@ -43,6 +47,26 @@ if (cmd === 'keygen') {
   const label = args.label ?? args.target;
   if (args.json) writeFileSync(args.json, JSON.stringify({ label, target: args.target, ranAt: new Date().toISOString(), results }, null, 2) + '\n');
   process.stdout.write(toMarkdown(label, results) + '\n');
+} else if (cmd === 'quickstart') {
+  const { results, target } = await quickstart({
+    target: args.target, demo: Boolean(args.demo), host: args.host, port: args.port, dir: args.dir,
+    'demo-port': args['demo-port'], delayMs: args.delay ? Number(args.delay) : undefined,
+    run: { identityField: args['identity-field'], only: args.only ? String(args.only).split(',') : undefined },
+  });
+  if (results) {
+    const label = args.label ?? (args.demo ? 'demo: web-bot-auth (npm) behind the bundled adapter' : target);
+    if (args.json) writeFileSync(args.json, JSON.stringify({ label, target, ranAt: new Date().toISOString(), results }, null, 2) + '\n');
+    process.stdout.write(toMarkdown(label, results) + '\n');
+    process.exitCode = results.some((r) => r.result === 'fail' || r.result === 'error') ? 1 : 0;
+  }
 } else {
-  process.stdout.write('usage: wbac keygen --out FILE | wbac run --target URL --keys-a FILE [--keys-b FILE] [options]\n');
+  process.stdout.write([
+    'usage:',
+    '  wbac quickstart --demo                   run the suite against a bundled demo verifier; nothing to host',
+    '  wbac quickstart --target URL             serve throwaway key sets locally and test your verifier',
+    '  wbac quickstart                          only serve the key sets, for your own `wbac run` calls',
+    '  wbac keygen --out FILE                   make keys to host yourself',
+    '  wbac run --target URL --keys-a FILE [--keys-b FILE] [options]',
+    '',
+  ].join('\n'));
 }
