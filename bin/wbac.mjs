@@ -36,6 +36,9 @@ if (cmd === 'keygen') {
     target: args.target, keys, identityField: args['identity-field'],
     skipDirectory: Boolean(args['skip-directory']), delayMs: args.delay ? Number(args.delay) : 1500,
     only: args.only ? String(args.only).split(',') : undefined,
+    bodyOutcome: args['body-outcome'] ? String(args['body-outcome']).split(',').map((p) => p.split('=')) : undefined,
+    legacyAgent: Boolean(args['legacy-agent']),
+    skip: args.skip ? String(args.skip).split(',') : undefined, skipNote: args['skip-note'],
   });
   const label = args.label ?? args.target;
   if (args.json) writeFileSync(args.json, JSON.stringify({ label, target: args.target, ranAt: new Date().toISOString(), results }, null, 2) + '\n');

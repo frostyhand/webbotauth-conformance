@@ -11,7 +11,7 @@ export function toMarkdown(label, results) {
   ];
   for (const r of results) {
     const observed = r.observed ? `${r.observed}${r.coarse ? ' (status only)' : ''}${r.status ? `, HTTP ${r.status}` : ''}` : '';
-    const notes = [r.note, r.error].filter(Boolean).join(' ').replace(/\|/g, '/');
+    const notes = [r.outcomeNote, r.note, r.reason ? `reason: ${String(r.reason).slice(0, 120)}` : '', r.error].filter(Boolean).join(' ').replace(/\|/g, '/');
     lines.push(`| ${r.id} ${r.name} | ${r.expected} | ${observed} | ${r.result} | ${notes} |`);
   }
   return lines.join('\n');

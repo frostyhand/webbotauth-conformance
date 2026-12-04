@@ -2,7 +2,7 @@
 
 An open, implementation-neutral conformance suite for **verifiers** of [Web Bot Auth](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/), the IETF draft that lets automated clients (crawlers, bots and agents) sign HTTP requests with [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421) message signatures and publish their keys in a directory.
 
-**Status: prototype.** A first runner with 14 cases exists and has been run against two verifiers; see [results/](results/README.md). The full plan is in [PLAN.md](PLAN.md). Comments and issues are welcome.
+**Status: prototype.** The runner has 21 verifier cases and a checker for signed requests from clients. The December 2026 interop round ran it against all 15 implementations listed in the draft: see [results/2026-12/FINDINGS.md](results/2026-12/FINDINGS.md) and [MATRIX.md](results/2026-12/MATRIX.md), and [interop/](interop/README.md) to reproduce. The first runs (November 2026) are in [results/](results/README.md). The full plan is in [PLAN.md](PLAN.md). Comments and issues are welcome.
 
 ## Try the prototype
 

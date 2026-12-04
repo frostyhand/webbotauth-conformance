@@ -1,16 +1,18 @@
-// Conformance cases. Each signs a fresh request at run time, because almost every
-// verifier enforces signature lifetimes, so fixed vectors expire.
+// Verifier conformance cases. Each signs a fresh request at run time, because
+// almost every verifier enforces signature lifetimes, so fixed vectors expire.
 //
 // expected: verified | invalid | unverified (draft, "Verifier Outcomes").
 // scoring:  "scored" cases follow a MUST or a mechanical failure in the draft or
 //           RFC 9421; "interpretation" cases are reported but not scored.
 // needs:    "identity" if the verifier must report which identifier it resolved;
 //           "directory" if the case tests the verifier's own key-directory handling.
+// needsUrl: a key-set variant the keys file must provide (redirect, non200).
 //
 // Section references are anchors in draft-ietf-webbotauth-httpsig-protocol
-// (main branch, November 2026), so they survive renumbering.
+// (main branch, 4 December 2026), so they survive renumbering.
 
 const DRAFT = 'draft-ietf-webbotauth-httpsig-protocol';
+const stripQuery = (u) => u.split('?')[0];
 
 export const CASES = [
   {
@@ -21,7 +23,8 @@ export const CASES = [
   {
     id: 'S02', name: 'rsa-pss-sha512 signature, fresh, Signature-Agent covered',
     expected: 'verified', scoring: 'scored', ref: `${DRAFT}#generating-http-message-signature`,
-    build: (k) => ({ key: { ...k.A.rsa, alg: 'PS512' }, agent: k.A.url }),
+    requiresRsa: true,
+    build: (k) => ({ key: k.A.rsa, agent: k.A.url }),
   },
   {
     id: 'S03', name: 'Expired signature (expires one minute ago)',
@@ -36,12 +39,14 @@ export const CASES = [
   {
     id: 'S05', name: 'Covered Signature-Agent value changed after signing',
     expected: 'invalid', scoring: 'scored', ref: `${DRAFT}#signature-agent; RFC 9421 Section 3.2`,
-    build: (k) => ({ key: k.A.ed, agent: k.A.url, sendAgent: k.A.url + '#changed' }),
+    note: 'A verifier may also report unverified here, if it resolves the changed URL first and finds no key; both are a rejection.',
+    accept: ['invalid', 'unverified'],
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, sendAgent: k.A.url + (k.A.url.includes('?') ? '&' : '?') + 'wbac-changed=1' }),
   },
   {
     id: 'S06', name: 'Signature-Agent present but not covered by the signature',
-    expected: 'invalid', scoring: 'interpretation', ref: `${DRAFT}#signature-agent`,
-    note: 'The draft says the member MUST be signed, as an obligation on the signer; whether a verifier must then reject is not stated.',
+    expected: 'unverified', scoring: 'scored', ref: `${DRAFT}#multiple-signatures ("A verifier MUST NOT attribute a signature to a member that signature does not cover")`,
+    accept: ['invalid', 'unverified'],
     build: (k) => ({ key: k.A.ed, agent: k.A.url, coverAgent: false }),
   },
   {
@@ -50,13 +55,13 @@ export const CASES = [
     build: (k) => ({ key: k.A.ed, agent: k.A.url, keyid: 'not-in-this-directory' }),
   },
   {
-    id: 'S08', name: 'Signature-Agent member carries a parameter (MUST be ignored)',
-    expected: 'unverified', scoring: 'scored', ref: `${DRAFT}#signature-agent`,
+    id: 'S08', dictionaryOnly: true, name: 'Signature-Agent member carries a parameter (MUST be ignored)',
+    expected: 'unverified', scoring: 'scored', ref: `${DRAFT}#signature-agent ("A verifier MUST ignore a member that carries parameters")`,
     build: (k) => ({ key: k.A.ed, agent: k.A.url, agentParams: ';x=1' }),
   },
   {
     id: 'S09', name: 'Signature-Agent URL uses http, not https',
-    expected: 'unverified', scoring: 'scored', ref: `${DRAFT}#signature-agent`,
+    expected: 'unverified', scoring: 'scored', ref: `${DRAFT}#signature-agent (scheme MUST be https); #configuration (directory MUST be served over HTTPS)`,
     build: (k) => ({ key: k.A.ed, agent: k.A.url.replace(/^https:/, 'http:') }),
   },
   {
@@ -64,6 +69,42 @@ export const CASES = [
     expected: 'verified', scoring: 'interpretation', ref: `${DRAFT}#generating-http-message-signature`,
     note: 'The draft only RECOMMENDS at most 24 hours. Shows the verifier\'s own lifetime policy.',
     build: (k) => ({ key: k.A.ed, agent: k.A.url, expires: 48 * 3600 }),
+  },
+  {
+    id: 'S11', dictionaryOnly: true, name: 'Legacy Signature-Agent (bare sf-string), covered as "signature-agent"',
+    expected: 'verified', scoring: 'interpretation', ref: `${DRAFT}#signature-agent ("A verifier MAY accept that form")`,
+    note: 'Optional. Shows whether the verifier still accepts the form older agents send.',
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, legacy: true }),
+  },
+  {
+    id: 'S12', name: 'Signature covers @target-uri instead of @authority',
+    expected: 'verified', scoring: 'scored', ref: `${DRAFT}#generating-http-message-signature ("at least one of @authority, @target-uri")`,
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, target: '@target-uri' }),
+  },
+  {
+    id: 'S13', name: 'Signature covers neither @authority nor @target-uri',
+    expected: 'invalid', scoring: 'interpretation', ref: `${DRAFT}#generating-http-message-signature`,
+    note: 'The MUST binds the agent. A verifier that accepts this signature accepts one that is valid for any origin.',
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, target: 'none' }),
+  },
+  {
+    id: 'S14', name: 'tag parameter missing',
+    expected: 'invalid', scoring: 'interpretation', ref: `${DRAFT}#validating-message-signature ("MAY discard signatures for which the tag is not set")`,
+    accept: ['invalid', 'unverified'],
+    note: 'Discarding is optional. A Web Bot Auth verifier that accepts an untagged signature treats any RFC 9421 signature as a bot credential.',
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, tag: '' }),
+  },
+  {
+    id: 'S15', name: 'Signature also covers @method and @path',
+    expected: 'verified', scoring: 'scored', ref: `${DRAFT}#generating-http-message-signature (agents SHOULD narrow scope)`,
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, extra: ['@method', '@path'] }),
+  },
+  {
+    id: 'S16', dictionaryOnly: true, name: 'Signature labelled sig2 covers only the sig1 member (no sig2 member sent)',
+    expected: 'unverified', scoring: 'interpretation', ref: `${DRAFT}#multiple-signatures ("Each signer MUST provide a Signature-Agent member for its label")`,
+    accept: ['invalid', 'unverified'],
+    note: 'The MUST binds the signer. Shows whether a verifier attributes a signature to another label\'s member.',
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, label: 'sig2', agentKey: 'sig1' }),
   },
   {
     id: 'D01', name: 'Identity is the resolved key-set URL, not its origin',
@@ -79,14 +120,26 @@ export const CASES = [
   },
   {
     id: 'D03', needsSecondKeySet: true, name: 'Key learned from directory A, request asserts directory B',
-    expected: 'unverified', scoring: 'scored', needs: ['directory'], ref: `${DRAFT}#validating-message-signature (key lookup keyed on the (URL, key) pair)`,
+    expected: 'unverified', scoring: 'scored', needs: ['directory'], ref: `${DRAFT}#validating-message-signature ("Key lookup MUST be keyed on the (URL, key) pair")`,
     note: 'Runs after S01, so a verifier that caches keys by keyid alone has already seen this key.',
     build: (k) => ({ key: k.A.ed, agent: k.B.url }),
   },
   {
     id: 'D04', name: 'Signature-Agent URL with an added query string',
-    expected: 'verified', scoring: 'interpretation', needs: ['identity', 'directory'], ref: `${DRAFT}#url-is-identifier; issue 154`,
-    note: 'Whether the query is part of the identifier is open in issue 154. Reported, not scored.',
+    expected: 'verified', scoring: 'scored', needs: ['directory'], ref: `${DRAFT}#key-distribution-and-discovery ("The URL the verifier resolved is the identifier, with any query discarded")`,
+    expectIdentity: (k) => stripQuery(k.A.url),
     build: (k) => ({ key: k.A.ed, agent: k.A.url + (k.A.url.includes('?') ? '&' : '?') + 'wbac=1' }),
+  },
+  {
+    id: 'D05', name: 'Signature-Agent URL answers with a redirect to the real key set',
+    expected: 'unverified', scoring: 'scored', needs: ['directory'], needsUrl: 'redirect',
+    ref: `${DRAFT}#key-distribution-and-discovery ("MUST NOT automatically follow HTTP redirects")`,
+    build: (k) => ({ key: k.A.ed, agent: k.A.redirect }),
+  },
+  {
+    id: 'D06', name: 'Key set served with a non-200 status (valid JWKS body)',
+    expected: 'unverified', scoring: 'scored', needs: ['directory'], needsUrl: 'non200',
+    ref: `${DRAFT}#key-distribution-and-discovery ("MUST treat all other HTTP status codes as discovery failures")`,
+    build: (k) => ({ key: k.A.ed, agent: k.A.non200 }),
   },
 ];

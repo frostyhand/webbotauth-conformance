@@ -10,14 +10,21 @@
 //
 //   node adapters/cloudflare-web-bot-auth.mjs [port]
 import { createServer } from 'node:http';
-import { verify } from 'web-bot-auth';
-import { verifierFromJWK } from 'web-bot-auth/crypto';
-
 const port = Number(process.argv[2] ?? 8787);
+// Optional second argument: path to a built web-bot-auth package (e.g. a main-branch checkout's
+// packages/web-bot-auth), to test unreleased code. Defaults to the npm release.
+const pkg = process.argv[3];
+const { verify } = await import(pkg ? `${pkg}/dist/index.mjs` : 'web-bot-auth');
+const { verifierFromJWK } = await import(pkg ? `${pkg}/dist/crypto.mjs` : 'web-bot-auth/crypto');
+let lookupFailed = false;
 
 class KeyLookupError extends Error {}
 
 async function resolver(candidate) {
+  try { return await resolve(candidate); } catch (e) { if (e instanceof KeyLookupError) lookupFailed = true; throw e; }
+}
+
+async function resolve(candidate) {
   const uri = candidate.signatureAgent?.uri;
   if (!uri) throw new KeyLookupError('no usable Signature-Agent member');
   if (!uri.startsWith('https://')) throw new KeyLookupError('Signature-Agent must use https');
@@ -37,12 +44,13 @@ createServer(async (req, res) => {
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
   let outcome, identity, reason;
+  lookupFailed = false;
   try {
     const result = await verify(new Request(url, { headers }), { resolver });
     outcome = 'verified';
     identity = result.signatureAgent?.uri;
   } catch (e) {
-    outcome = e instanceof KeyLookupError || e?.cause instanceof KeyLookupError ? 'unverified' : 'invalid';
+    outcome = lookupFailed || e instanceof KeyLookupError || e?.cause instanceof KeyLookupError ? 'unverified' : 'invalid';
     reason = String(e?.message ?? e).slice(0, 200);
   }
   res.writeHead(outcome === 'verified' ? 200 : 401, {
