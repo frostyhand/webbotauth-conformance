@@ -1,0 +1,165 @@
+{
+  "id": "cf-signing-worker",
+  "capturedAt": "2026-12-04T06:05:20.263Z",
+  "request": {
+    "at": "2026-12-04T06:05:20.263Z",
+    "method": "GET",
+    "url": "http://127.0.0.1:9190/cf-signing-worker/resource?q=1",
+    "headers": [
+      [
+        "Host",
+        "127.0.0.1:9190"
+      ],
+      [
+        "Accept-Encoding",
+        "br, gzip"
+      ],
+      [
+        "Accept",
+        "*/*"
+      ],
+      [
+        "User-Agent",
+        "curl/8.7.1"
+      ],
+      [
+        "CF-Worker",
+        "signing-worker.example.com"
+      ],
+      [
+        "Signature",
+        "sig1=:FYhOrQz+b03LtxY344E5LScGDZ6Bs6oGWIP9uH8LOq1deXK2Gnd18OFPoqJgp3vTIrS+Tdx8ISe9NGmdasD1Ag==:"
+      ],
+      [
+        "Signature-Input",
+        "sig1=(\"@authority\" \"signature-agent\";key=\"sig1\");created=1796364320;keyid=\"poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U\";alg=\"ed25519\";expires=1796364620;tag=\"web-bot-auth\""
+      ],
+      [
+        "signature-agent",
+        "sig1=\"https://http-message-signatures-example.research.cloudflare.com\""
+      ]
+    ]
+  },
+  "results": [
+    {
+      "id": "C01",
+      "name": "Signature, Signature-Input and Signature-Agent are all sent",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#sending-request",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "id": "C02",
+      "name": "Signature-Agent is a Dictionary (not the legacy String)",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent (\"Signers MUST send the dictionary form\")",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "id": "C03",
+      "name": "Each Signature-Agent member is a String holding an absolute https URI, without parameters",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "id": "C04",
+      "name": "The Signature-Agent member keyed to the signature label is covered",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent (\"MUST be signed as a component\")",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "id": "C05",
+      "name": "Covers @authority or @target-uri",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": "covers: @authority signature-agent"
+    },
+    {
+      "id": "C06",
+      "name": "created and expires are present",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": "created=1796364320 expires=1796364620"
+    },
+    {
+      "id": "C07",
+      "name": "tag is \"web-bot-auth\"",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": "tag=\"web-bot-auth\""
+    },
+    {
+      "id": "C08",
+      "name": "The Signature-Agent URL resolves to a JWK Set with HTTP 200, no redirect",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#key-distribution-and-discovery",
+      "scoring": "scored",
+      "result": "fail",
+      "detail": "https://http-message-signatures-example.research.cloudflare.com -> HTTP 200, not JSON"
+    },
+    {
+      "id": "C09",
+      "name": "keyid is the JWK SHA-256 thumbprint of a key that URL provides",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "scoring": "scored",
+      "result": "fail",
+      "detail": "directory not resolved"
+    },
+    {
+      "id": "C10",
+      "name": "The signature verifies with that key over the rebuilt signature base",
+      "ref": "RFC 9421 Section 3.2",
+      "scoring": "scored",
+      "result": "fail",
+      "detail": "no key to verify with"
+    },
+    {
+      "id": "C11",
+      "name": "Well-known directory served with the registered media type",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#configuration",
+      "scoring": "scored",
+      "result": "n/a",
+      "detail": ""
+    },
+    {
+      "id": "I01",
+      "name": "expires is at most 24 hours after created",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature (RECOMMENDED)",
+      "scoring": "info",
+      "result": "yes",
+      "detail": "lifetime 300 s"
+    },
+    {
+      "id": "I02",
+      "name": "Signature narrowed with @method, @path, @target-uri or @query-param",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature (SHOULD)",
+      "scoring": "info",
+      "result": "no",
+      "detail": "covers: @authority signature-agent"
+    },
+    {
+      "id": "I03",
+      "name": "Key is not a published test key (RFC 9421 examples)",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#test-and-demonstration-keys (test keys MUST NOT be used in production)",
+      "scoring": "info",
+      "result": "n/a",
+      "detail": ""
+    },
+    {
+      "id": "I04",
+      "name": "Signature is fresh when received (created not in the future, expires not past)",
+      "ref": "RFC 9421 Section 3.2.1",
+      "scoring": "info",
+      "result": "yes",
+      "detail": "created 0 s, expires 300 s from receipt"
+    }
+  ]
+}

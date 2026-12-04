@@ -1,0 +1,185 @@
+{
+  "id": "stytch-puppeteer",
+  "capturedAt": "2026-12-04T06:17:05.832Z",
+  "request": {
+    "at": "2026-12-04T06:17:05.832Z",
+    "method": "GET",
+    "url": "http://127.0.0.1:9190/stytch-puppeteer/resource?q=1",
+    "headers": [
+      [
+        "Host",
+        "127.0.0.1:9190"
+      ],
+      [
+        "Connection",
+        "keep-alive"
+      ],
+      [
+        "oldHeaders",
+        "[object Object]"
+      ],
+      [
+        "Signature",
+        "sig1=:iet3tnYlTaZvngkM0wvz6S+am/8BzHl+5W0RTTFHQwruh7ow0pQdtPugcN82dy3F+ACGkZTWjpoMi89hk0jjAg==:"
+      ],
+      [
+        "Signature-Input",
+        "sig1=(\"@authority\" \"signature-agent\");keyid=\"xQN8cnZSFb84rdb1jjoCoGNV63gMlPCm_Z_nFLNhUf8\";alg=\"ed25519\";created=1796365025;expires=1796451425;nonce=\"a63c0d4c-1526-4740-9065-48a88bd54e35\";tag=\"web-bot-auth\""
+      ],
+      [
+        "Signature-Agent",
+        "\"https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json\""
+      ],
+      [
+        "Sec-Fetch-Site",
+        "none"
+      ],
+      [
+        "Sec-Fetch-Mode",
+        "navigate"
+      ],
+      [
+        "Sec-Fetch-User",
+        "?1"
+      ],
+      [
+        "Sec-Fetch-Dest",
+        "document"
+      ],
+      [
+        "User-Agent",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+      ],
+      [
+        "Accept-Encoding",
+        "gzip, deflate, br, zstd"
+      ],
+      [
+        "Accept-Language",
+        "en-GB,en-US;q=0.9,en;q=0.8"
+      ]
+    ]
+  },
+  "results": [
+    {
+      "id": "C01",
+      "name": "Signature, Signature-Input and Signature-Agent are all sent",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#sending-request",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "id": "C02",
+      "name": "Signature-Agent is a Dictionary (not the legacy String)",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent (\"Signers MUST send the dictionary form\")",
+      "scoring": "scored",
+      "result": "fail",
+      "detail": "legacy String form"
+    },
+    {
+      "id": "C03",
+      "name": "Each Signature-Agent member is a String holding an absolute https URI, without parameters",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "id": "C04",
+      "name": "The Signature-Agent member keyed to the signature label is covered",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent (\"MUST be signed as a component\")",
+      "scoring": "scored",
+      "result": "fail",
+      "detail": "covers the legacy String, not a member"
+    },
+    {
+      "id": "C05",
+      "name": "Covers @authority or @target-uri",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": "covers: @authority signature-agent"
+    },
+    {
+      "id": "C06",
+      "name": "created and expires are present",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": "created=1796365025 expires=1796451425"
+    },
+    {
+      "id": "C07",
+      "name": "tag is \"web-bot-auth\"",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": "tag=\"web-bot-auth\""
+    },
+    {
+      "id": "C08",
+      "name": "The Signature-Agent URL resolves to a JWK Set with HTTP 200, no redirect",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#key-distribution-and-discovery",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": "https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json -> HTTP 200"
+    },
+    {
+      "id": "C09",
+      "name": "keyid is the JWK SHA-256 thumbprint of a key that URL provides",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "scoring": "scored",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "id": "C10",
+      "name": "The signature verifies with that key over the rebuilt signature base",
+      "ref": "RFC 9421 Section 3.2",
+      "scoring": "scored",
+      "result": "fail",
+      "detail": "signature does not verify over the RFC 9421 base"
+    },
+    {
+      "id": "C11",
+      "name": "Well-known directory served with the registered media type",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#configuration",
+      "scoring": "scored",
+      "result": "n/a",
+      "detail": ""
+    },
+    {
+      "id": "I01",
+      "name": "expires is at most 24 hours after created",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature (RECOMMENDED)",
+      "scoring": "info",
+      "result": "yes",
+      "detail": "lifetime 86400 s"
+    },
+    {
+      "id": "I02",
+      "name": "Signature narrowed with @method, @path, @target-uri or @query-param",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature (SHOULD)",
+      "scoring": "info",
+      "result": "no",
+      "detail": "covers: @authority signature-agent"
+    },
+    {
+      "id": "I03",
+      "name": "Key is not a published test key (RFC 9421 examples)",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#test-and-demonstration-keys (test keys MUST NOT be used in production)",
+      "scoring": "info",
+      "result": "yes",
+      "detail": ""
+    },
+    {
+      "id": "I04",
+      "name": "Signature is fresh when received (created not in the future, expires not past)",
+      "ref": "RFC 9421 Section 3.2.1",
+      "scoring": "info",
+      "result": "yes",
+      "detail": "created -1 s, expires 86399 s from receipt"
+    }
+  ]
+}

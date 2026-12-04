@@ -1,0 +1,247 @@
+{
+  "id": "cf-ts-main",
+  "label": "web-bot-auth TS library, main",
+  "impl": "web-bot-auth npm library",
+  "target": "http://127.0.0.1:8788/",
+  "ranAt": "2026-12-04T06:07:59.246Z",
+  "results": [
+    {
+      "id": "S01",
+      "name": "Ed25519 signature, fresh, Signature-Agent covered",
+      "expected": "verified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "observed": "verified",
+      "status": 200,
+      "identity": "https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "pass"
+    },
+    {
+      "id": "S02",
+      "name": "rsa-pss-sha512 signature, fresh, Signature-Agent covered",
+      "expected": "verified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "observed": "verified",
+      "status": 200,
+      "identity": "https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "pass"
+    },
+    {
+      "id": "S03",
+      "name": "Expired signature (expires one minute ago)",
+      "expected": "invalid",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#verifier-outcomes; RFC 9421 Section 3.2.1",
+      "observed": "invalid",
+      "status": 401,
+      "reason": "Signature has expired",
+      "result": "pass"
+    },
+    {
+      "id": "S04",
+      "name": "Signature value altered after signing",
+      "expected": "invalid",
+      "scoring": "scored",
+      "ref": "RFC 9421 Section 3.2",
+      "observed": "invalid",
+      "status": 401,
+      "reason": "Signature verification failed",
+      "result": "pass"
+    },
+    {
+      "id": "S05",
+      "name": "Covered Signature-Agent value changed after signing",
+      "expected": "invalid",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent; RFC 9421 Section 3.2",
+      "note": "A verifier may also report unverified here, if it resolves the changed URL first and finds no key; both are a rejection.",
+      "observed": "invalid",
+      "status": 401,
+      "reason": "Signature verification failed",
+      "result": "pass"
+    },
+    {
+      "id": "S06",
+      "name": "Signature-Agent present but not covered by the signature",
+      "expected": "unverified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#multiple-signatures (\"A verifier MUST NOT attribute a signature to a member that signature does not cover\")",
+      "observed": "invalid",
+      "status": 401,
+      "reason": "Verifier resolution failed",
+      "result": "pass"
+    },
+    {
+      "id": "S07",
+      "name": "keyid not provided by the resolved directory",
+      "expected": "unverified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#verifier-outcomes",
+      "observed": "unverified",
+      "status": 401,
+      "reason": "Verifier resolution failed",
+      "result": "pass"
+    },
+    {
+      "id": "S08",
+      "name": "Signature-Agent member carries a parameter (MUST be ignored)",
+      "expected": "unverified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent (\"A verifier MUST ignore a member that carries parameters\")",
+      "observed": "invalid",
+      "status": 401,
+      "reason": "Verifier resolution failed",
+      "outcomeNote": "reported invalid; guidance suggests unverified",
+      "result": "pass"
+    },
+    {
+      "id": "S09",
+      "name": "Signature-Agent URL uses http, not https",
+      "expected": "unverified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent (scheme MUST be https); #configuration (directory MUST be served over HTTPS)",
+      "observed": "invalid",
+      "status": 401,
+      "reason": "Verifier resolution failed",
+      "outcomeNote": "reported invalid; guidance suggests unverified",
+      "result": "pass"
+    },
+    {
+      "id": "S10",
+      "name": "Lifetime longer than 24 hours (48 h)",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "note": "The draft only RECOMMENDS at most 24 hours. Shows the verifier's own lifetime policy.",
+      "observed": "verified",
+      "status": 200,
+      "identity": "https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "info"
+    },
+    {
+      "id": "S11",
+      "name": "Legacy Signature-Agent (bare sf-string), covered as \"signature-agent\"",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#signature-agent (\"A verifier MAY accept that form\")",
+      "note": "Optional. Shows whether the verifier still accepts the form older agents send.",
+      "observed": "verified",
+      "status": 200,
+      "identity": "https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "info"
+    },
+    {
+      "id": "S12",
+      "name": "Signature covers @target-uri instead of @authority",
+      "expected": "verified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature (\"at least one of @authority, @target-uri\")",
+      "observed": "verified",
+      "status": 200,
+      "identity": "https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "pass"
+    },
+    {
+      "id": "S13",
+      "name": "Signature covers neither @authority nor @target-uri",
+      "expected": "invalid",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "note": "The MUST binds the agent. A verifier that accepts this signature accepts one that is valid for any origin.",
+      "observed": "invalid",
+      "status": 401,
+      "reason": "Verifier resolution failed",
+      "result": "info"
+    },
+    {
+      "id": "S14",
+      "name": "tag parameter missing",
+      "expected": "invalid",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#validating-message-signature (\"MAY discard signatures for which the tag is not set\")",
+      "note": "Discarding is optional. A Web Bot Auth verifier that accepts an untagged signature treats any RFC 9421 signature as a bot credential.",
+      "observed": "invalid",
+      "status": 401,
+      "reason": "Required parameter tag is absent",
+      "result": "info"
+    },
+    {
+      "id": "S15",
+      "name": "Signature also covers @method and @path",
+      "expected": "verified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature (agents SHOULD narrow scope)",
+      "observed": "verified",
+      "status": 200,
+      "identity": "https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "pass"
+    },
+    {
+      "id": "S16",
+      "name": "Signature labelled sig2 covers only the sig1 member (no sig2 member sent)",
+      "expected": "unverified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#multiple-signatures (\"Each signer MUST provide a Signature-Agent member for its label\")",
+      "note": "The MUST binds the signer. Shows whether a verifier attributes a signature to another label's member.",
+      "observed": "verified",
+      "status": 200,
+      "identity": "https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "info"
+    },
+    {
+      "id": "D01",
+      "name": "Identity is the resolved key-set URL, not its origin",
+      "expected": "verified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#url-is-identifier",
+      "note": "adapter supplies its own key lookup",
+      "result": "n/a"
+    },
+    {
+      "id": "D02",
+      "name": "Two key sets on one shared host get two identities",
+      "expected": "verified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#url-is-identifier",
+      "note": "adapter supplies its own key lookup",
+      "result": "n/a"
+    },
+    {
+      "id": "D03",
+      "name": "Key learned from directory A, request asserts directory B",
+      "expected": "unverified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#validating-message-signature (\"Key lookup MUST be keyed on the (URL, key) pair\")",
+      "note": "adapter supplies its own key lookup",
+      "result": "n/a"
+    },
+    {
+      "id": "D04",
+      "name": "Signature-Agent URL with an added query string",
+      "expected": "verified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#key-distribution-and-discovery (\"The URL the verifier resolved is the identifier, with any query discarded\")",
+      "note": "adapter supplies its own key lookup",
+      "result": "n/a"
+    },
+    {
+      "id": "D05",
+      "name": "Signature-Agent URL answers with a redirect to the real key set",
+      "expected": "unverified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#key-distribution-and-discovery (\"MUST NOT automatically follow HTTP redirects\")",
+      "note": "adapter supplies its own key lookup",
+      "result": "n/a"
+    },
+    {
+      "id": "D06",
+      "name": "Key set served with a non-200 status (valid JWKS body)",
+      "expected": "unverified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#key-distribution-and-discovery (\"MUST treat all other HTTP status codes as discovery failures\")",
+      "note": "adapter supplies its own key lookup",
+      "result": "n/a"
+    }
+  ]
+}
