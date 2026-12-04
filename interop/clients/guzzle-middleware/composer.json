@@ -1,0 +1,10 @@
+{
+  "require": {
+    "olipayne/guzzle-web-bot-auth-middleware": "2.0.0",
+    "guzzlehttp/guzzle": "^7.0"
+  },
+  "repositories": [
+    { "type": "path", "url": "/Users/tj/Downloads/code/TJ/webbotauth-conformance/interop/clients/guzzle-middleware/../../../../wba-impls/olipayne_guzzle-web-bot-auth-middleware", "options": { "symlink": false, "versions": { "olipayne/guzzle-web-bot-auth-middleware": "2.0.0" } } }
+  ],
+  "config": { "vendor-dir": "vendor", "sort-packages": true }
+}

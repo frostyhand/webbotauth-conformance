@@ -1,0 +1,19 @@
+{
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "EcwXvJqX1AMivxJ3jNFgJP1rDzRTgvKFpLANyS5Gk9g",
+      "kid": "xQN8cnZSFb84rdb1jjoCoGNV63gMlPCm_Z_nFLNhUf8",
+      "use": "sig"
+    },
+    {
+      "kty": "RSA",
+      "n": "woIe7gTPNjxJasbkEMUhcLxLsSzLt2xk_ELbHACpQEgNNIKRgFb7Orfdzll7wYjVrBHmbN3_Tryv5yS1tJqnDvF6XqDDtTNMEsqAvVzPCUaC0DvMdFgM2CQdrz36l1NDgHKC_19IhvazR104gW9TnwmCvyNu0G-q39WlmOGGa25f3fmKA0MpeQn25tlTfHlFH5YDLnw6dGRtQImVIG20vJM5DXZAA8L0zMrHV73PB8IBD6a2WJog61SxNbVM7kOL9vshJA0OXA2HI3xstQiACTjWEUGCRgVS8B2t0W4j6d-fhcf_f1KJaUUr5IJN20w4zZAmMevpeTz81XAV6uqDQw",
+      "e": "AQAB",
+      "kid": "wajq_VZtg5iPAfT6ne0To_MPr7Di6Ej0GUG6_iIJFas",
+      "use": "sig",
+      "alg": "PS512"
+    }
+  ]
+}

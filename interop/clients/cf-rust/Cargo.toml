@@ -1,0 +1,14 @@
+[package]
+name = "wbac-cf-rust-driver"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Drives Cloudflare's web-bot-auth Rust crate (cloudflare/web-bot-auth, crates/web-bot-auth)
+# from a local clone at the pinned commit; see run.sh.
+[dependencies]
+web-bot-auth = { path = "../../../../wba-impls/cloudflare_web-bot-auth/crates/web-bot-auth" }
+indexmap = "2"
+base64 = "0.22"
+
+[workspace]

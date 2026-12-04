@@ -1,0 +1,9 @@
+*/vendor/
+*/node_modules/
+*/.bundle/
+*/.venv/
+*/.venv/
+*/node_modules/
+*/vendor/
+*/.bundle/
+*/target/

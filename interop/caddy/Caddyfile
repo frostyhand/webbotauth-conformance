@@ -1,0 +1,15 @@
+{
+	admin off
+}
+:8080 {
+	route {
+		httpsig {
+			# Key set "a" is served at this host's well-known path by the scripted directory.
+			directory_base dir.wbac.test
+			fail_on_load_error true
+		}
+		handle {
+			respond "Signature verification succeeded!" 200
+		}
+	}
+}

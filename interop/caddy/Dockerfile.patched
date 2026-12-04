@@ -1,0 +1,14 @@
+# Same as caddy/Dockerfile, but builds a local, patched copy of the plugin
+# (caddy/patched-src) to check a proposed fix against the suite.
+FROM golang:1.27 AS build
+COPY caddy/patched-src /plugin
+WORKDIR /plugin
+RUN mkdir -p cmd/caddy && printf 'package main\n\nimport (\n\tcaddycmd "github.com/caddyserver/caddy/v2/cmd"\n\t_ "github.com/caddyserver/caddy/v2/modules/standard"\n\t_ "github.com/cloudflareresearch/web-bot-auth/examples/caddy-plugin"\n)\n\nfunc main() { caddycmd.Main() }\n' > cmd/caddy/main.go \
+ && go mod tidy && CGO_ENABLED=0 go build -o /caddy ./cmd/caddy
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY pki/ca.crt /usr/local/share/ca-certificates/wbac-test-ca.crt
+RUN update-ca-certificates
+COPY --from=build /caddy /usr/local/bin/caddy
+COPY caddy/Caddyfile /etc/caddy/Caddyfile
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile"]

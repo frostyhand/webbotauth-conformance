@@ -1,0 +1,28 @@
+# Local interop round: a scripted key directory plus the verifiers that run as servers.
+#   docker compose -f interop/compose.yaml up -d --build
+services:
+  dir:
+    image: node:22-slim
+    command: ["node", "/srv/server.mjs"]
+    environment:
+      TLS_CERT: /pki/dir.crt
+      TLS_KEY: /pki/dir.key
+      SETS_DIR: /srv
+    volumes:
+      - ./directory:/srv:ro
+      - ./pki:/pki:ro
+    ports: ["127.0.0.1:9443:443"]
+    networks: { wbac: { aliases: [dir.wbac.test] } }
+  apache:
+    build: { context: ., dockerfile: apache/Dockerfile }
+    ports: ["127.0.0.1:9081:80"]
+    depends_on: [dir]
+    networks: [wbac]
+  caddy:
+    build: { context: ., dockerfile: caddy/Dockerfile }
+    ports: ["127.0.0.1:9082:8080"]
+    depends_on: [dir]
+    restart: on-failure
+    networks: [wbac]
+networks:
+  wbac: {}
