@@ -1,3 +1,4 @@
 source "https://rubygems.org"
 gem "linzer", path: "/Users/tj/Downloads/code/TJ/wba-impls/nomadium_linzer"
 gem "jwt-eddsa", "~> 1.0"   # linzer/jws needs it (test group in linzer's own Gemfile)
+gem "faraday", ">= 2.0"     # LINZER_MODE=faraday (test group in linzer's own Gemfile)

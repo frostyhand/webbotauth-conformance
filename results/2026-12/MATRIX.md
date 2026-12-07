@@ -38,22 +38,22 @@ Scored at accept-or-reject level. "info" rows test SHOULDs, MAYs or open reading
 
 Each client sent one signed request to a capture server; `src/client-check.mjs` graded it. C rows are signer MUSTs; I rows are SHOULDs and deployment notes.
 
-| Check | cf-chrome-mv3-logic | cf-chrome-mv3 | cf-httpie | cf-rust | cf-signing-worker-wellknown | cf-signing-worker | cyberstorm-bot-auth | cyberstorm-crawl4ai | cyberstorm-scrapy | guzzle-middleware | human-verified-agent | linzer-agent-helper | linzer | stytch-puppeteer | zenn-python |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C01 Signature, Signature-Input and Signature-Agent are all sent | pass | **FAIL** | pass | pass | pass | pass | pass | **FAIL** | **FAIL** | pass | pass | pass | pass | pass | pass |
-| C02 Signature-Agent is a Dictionary (not the legacy String) | pass | n/a | pass | pass | pass | pass | pass | n/a | n/a | pass | pass | pass | **FAIL** | **FAIL** | pass |
-| C03 Each Signature-Agent member is a String holding an absolute https URI, without parameters | pass | n/a | pass | pass | pass | pass | pass | n/a | n/a | **FAIL** | pass | pass | pass | pass | pass |
-| C04 The Signature-Agent member keyed to the signature label is covered | pass | **FAIL** | **FAIL** | pass | pass | pass | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
-| C05 Covers @authority or @target-uri | pass | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
-| C06 created and expires are present | pass | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
-| C07 tag is "web-bot-auth" | pass | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
-| C08 The Signature-Agent URL resolves to a JWK Set with HTTP 200, no redirect | **FAIL** | **FAIL** | pass | pass | pass | **FAIL** | pass | **FAIL** | **FAIL** | pass | pass | pass | pass | pass | pass |
-| C09 keyid is the JWK SHA-256 thumbprint of a key that URL provides | **FAIL** | **FAIL** | pass | pass | pass | **FAIL** | pass | n/a | n/a | pass | pass | pass | pass | pass | pass |
-| C10 The signature verifies with that key over the rebuilt signature base | **FAIL** | **FAIL** | pass | pass | pass | **FAIL** | pass | **FAIL** | **FAIL** | pass | pass | pass | pass | **FAIL** | pass |
-| C11 Well-known directory served with the registered media type | n/a | n/a | n/a | n/a | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| I01 expires is at most 24 hours after created | yes | n/a | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| I02 Signature narrowed with @method, @path, @target-uri or @query-param | no | n/a | no | no | no | no | no | no | no | yes | no | no | no | no | no |
-| I03 Key is not a published test key (RFC 9421 examples) | n/a | n/a | yes | yes | no | n/a | yes | n/a | n/a | yes | yes | yes | yes | yes | yes |
-| I04 Signature is fresh when received (created not in the future, expires not past) | yes | n/a | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| **Scored** | 7 pass, 3 fail | 0 pass, 8 fail | 9 pass, 1 fail | 10 pass, 0 fail | 11 pass, 0 fail | 7 pass, 3 fail | 9 pass, 1 fail | 3 pass, 4 fail | 3 pass, 4 fail | 9 pass, 1 fail | 9 pass, 1 fail | 10 pass, 0 fail | 8 pass, 2 fail | 7 pass, 3 fail | 9 pass, 1 fail |
+| Check | cf-chrome-mv3-logic | cf-chrome-mv3 | cf-httpie | cf-rust | cf-signing-worker-wellknown | cf-signing-worker | cyberstorm-bot-auth | cyberstorm-crawl4ai | cyberstorm-scrapy | guzzle-middleware | human-verified-agent | linzer-082-agent-helper | linzer-082-faraday | linzer-082 | linzer-agent-helper | linzer | stytch-puppeteer | zenn-python |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C01 Signature, Signature-Input and Signature-Agent are all sent | pass | **FAIL** | pass | pass | pass | pass | pass | **FAIL** | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| C02 Signature-Agent is a Dictionary (not the legacy String) | pass | n/a | pass | pass | pass | pass | pass | n/a | n/a | pass | pass | pass | pass | pass | pass | **FAIL** | **FAIL** | pass |
+| C03 Each Signature-Agent member is a String holding an absolute https URI, without parameters | pass | n/a | pass | pass | pass | pass | pass | n/a | n/a | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass |
+| C04 The Signature-Agent member keyed to the signature label is covered | pass | **FAIL** | **FAIL** | pass | pass | pass | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | pass | pass | pass | pass | **FAIL** | **FAIL** | **FAIL** |
+| C05 Covers @authority or @target-uri | pass | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| C06 created and expires are present | pass | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| C07 tag is "web-bot-auth" | pass | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| C08 The Signature-Agent URL resolves to a JWK Set with HTTP 200, no redirect | **FAIL** | **FAIL** | pass | pass | pass | **FAIL** | pass | **FAIL** | **FAIL** | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| C09 keyid is the JWK SHA-256 thumbprint of a key that URL provides | **FAIL** | **FAIL** | pass | pass | pass | **FAIL** | pass | n/a | n/a | pass | pass | pass | pass | pass | pass | pass | pass | pass |
+| C10 The signature verifies with that key over the rebuilt signature base | **FAIL** | **FAIL** | pass | pass | pass | **FAIL** | pass | **FAIL** | **FAIL** | pass | pass | pass | pass | pass | pass | pass | **FAIL** | pass |
+| C11 Well-known directory served with the registered media type | n/a | n/a | n/a | n/a | pass | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| I01 expires is at most 24 hours after created | yes | n/a | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| I02 Signature narrowed with @method, @path, @target-uri or @query-param | no | n/a | no | no | no | no | no | no | no | yes | no | no | no | no | no | no | no | no |
+| I03 Key is not a published test key (RFC 9421 examples) | n/a | n/a | yes | yes | no | n/a | yes | n/a | n/a | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| I04 Signature is fresh when received (created not in the future, expires not past) | yes | n/a | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
+| **Scored** | 7 pass, 3 fail | 0 pass, 8 fail | 9 pass, 1 fail | 10 pass, 0 fail | 11 pass, 0 fail | 7 pass, 3 fail | 9 pass, 1 fail | 3 pass, 4 fail | 3 pass, 4 fail | 9 pass, 1 fail | 9 pass, 1 fail | 10 pass, 0 fail | 10 pass, 0 fail | 10 pass, 0 fail | 10 pass, 0 fail | 8 pass, 2 fail | 7 pass, 3 fail | 9 pass, 1 fail |
 

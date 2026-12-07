@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Drives nomadium/linzer: one signed GET to the capture server, signed the way
-# spec/integration/cloudflare_example_research_spec.rb does (Linzer::HTTP client,
-# covered components @authority + signature-agent, profile :web_bot_auth, and a
-# hand-set Signature-Agent header), but with the suite key and Signature-Agent URL.
+# spec/integration/cloudflare_example_research_spec.rb does at the pinned commit
+# (v0.8.2: Linzer::HTTP client, covered component @authority, profile
+# Linzer::Signature::Profile.web_bot_auth(agent:), which adds and covers
+# Signature-Agent), but with the suite key and Signature-Agent URL.
+# LINZER_MODE=agent-helper or faraday selects the other drivers in send.rb.
 # Uses the local clone at the pinned commit via a Gemfile path: source.
+# Round 2026-12 first ran at d0528ac (0.8.1); rerun at v0.8.2 (2f946a4, lib/
+# identical to the published linzer-0.8.2.gem) after nomadium/linzer#38.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 IMPL="${IMPL:-$(cd "$HERE/../../../../wba-impls/nomadium_linzer" && pwd)}"
-PIN=d0528ac
+PIN="${PIN:-2f946a4}"
 GOT="$(git -C "$IMPL" rev-parse --short HEAD)"
 [ "$GOT" = "$PIN" ] || { echo "clone at $GOT, expected $PIN" >&2; exit 1; }
 [ -z "$(git -C "$IMPL" status --porcelain)" ] || { echo "clone has local changes" >&2; exit 1; }
@@ -16,6 +20,7 @@ cat > Gemfile <<GEM
 source "https://rubygems.org"
 gem "linzer", path: "$IMPL"
 gem "jwt-eddsa", "~> 1.0"   # linzer/jws needs it (test group in linzer's own Gemfile)
+gem "faraday", ">= 2.0"     # LINZER_MODE=faraday (test group in linzer's own Gemfile)
 GEM
 export BUNDLE_GEMFILE="$HERE/Gemfile" BUNDLE_APP_CONFIG="$HERE/.bundle"
 bundle config set --local path "$HERE/vendor/bundle" >/dev/null
