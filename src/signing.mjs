@@ -20,7 +20,19 @@
 //   alg          override alg parameter ('' to omit)
 //   mutate       'flip-signature'
 //   sendAgent    replace the Signature-Agent member value after signing
-import { createPrivateKey, sign as cryptoSign, constants } from 'node:crypto';
+//   greaseMember     'first' | 'last': add a Signature-Agent member under a random
+//                    key that no signature references (draft PR #175, Greasing)
+//   greaseSignature  'first' | 'last': add a second Web Bot Auth signature under a
+//                    random label, with its own member, an unknown keyid and random
+//                    signature bytes, so no verifier can verify it
+//   greaseAlg        alg for the grease signature (default: the real signature's)
+import { createPrivateKey, sign as cryptoSign, constants, randomBytes } from 'node:crypto';
+
+// A random Structured Fields dictionary key (lcalpha first), also a valid label.
+export function greaseKey() {
+  const a = 'abcdefghijklmnopqrstuvwxyz';
+  return 'g' + [...randomBytes(7)].map((b) => a[b % 26]).join('');
+}
 
 const sfString = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
@@ -88,9 +100,30 @@ export async function buildSignedRequest(target, spec, now = Date.now(), method 
   let signature = `${label}=:${sig.toString('base64')}:`;
   if (spec.mutate === 'flip-signature') signature = flipBase64(signature);
 
+  let agentHeader = spec.sendAgent ? (spec.legacy ? sfString(spec.sendAgent) : `${agentKey}=${sfString(spec.sendAgent)}`) : agentField;
+  let inputHeader = `${label}=(${ids.join(' ')})${params}`;
+  const place = (pos, mine, extra) => (pos === 'first' ? `${extra}, ${mine}` : `${mine}, ${extra}`);
+
+  if (spec.greaseMember) {
+    const g = greaseKey();
+    agentHeader = place(spec.greaseMember, agentHeader, `${g}=${sfString(`https://${g}.invalid/.well-known/http-message-signatures-directory`)}`);
+  }
+  if (spec.greaseSignature) {
+    // Its own label and member, as "Each signer MUST provide a Signature-Agent
+    // member for its label" requires, pointing at the same key set; the keyid is
+    // not in it and the bytes are random, so this signature can never verify.
+    const g = greaseKey();
+    const gAlg = spec.greaseAlg ?? algName;
+    const gParams = `;created=${created};keyid=${sfString(randomBytes(32).toString('base64url'))};alg=${sfString(gAlg)};expires=${expires};tag="web-bot-auth"`;
+    const gTarget = targetId === 'none' ? '"@authority"' : `"${targetId}"`;
+    agentHeader = place(spec.greaseSignature, agentHeader, `${g}=${sfString(spec.agent)}`);
+    inputHeader = place(spec.greaseSignature, inputHeader, `${g}=(${gTarget} "signature-agent";key=${sfString(g)})${gParams}`);
+    signature = place(spec.greaseSignature, signature, `${g}=:${randomBytes(gAlg === 'rsa-pss-sha512' ? 256 : 64).toString('base64')}:`);
+  }
+
   const headers = new Headers({ 'User-Agent': 'webbotauth-conformance/0.2' });
-  headers.set('Signature-Agent', spec.sendAgent ? (spec.legacy ? sfString(spec.sendAgent) : `${agentKey}=${sfString(spec.sendAgent)}`) : agentField);
-  headers.set('Signature-Input', `${label}=(${ids.join(' ')})${params}`);
+  headers.set('Signature-Agent', agentHeader);
+  headers.set('Signature-Input', inputHeader);
   headers.set('Signature', signature);
   return headers;
 }

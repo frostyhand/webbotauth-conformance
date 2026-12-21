@@ -1,0 +1,96 @@
+{
+  "id": "storeware-live",
+  "label": "Storeware (production; author's own)",
+  "impl": "Storeware (server)",
+  "target": "https://api.storeware.ai/api/agent-standing/self?livemode=false",
+  "ranAt": "2026-12-20T15:07:12.589Z",
+  "results": [
+    {
+      "id": "S01",
+      "name": "Ed25519 signature, fresh, Signature-Agent covered",
+      "expected": "verified",
+      "scoring": "scored",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#generating-http-message-signature",
+      "observed": "verified",
+      "status": 200,
+      "identity": "key-set:https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "pass"
+    },
+    {
+      "id": "G01",
+      "name": "Grease: unreferenced Signature-Agent member, placed first",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol PR #175 (\"MUST ignore any member that is not referenced by a signature\")",
+      "note": "The extra member points at an unresolvable .invalid host. A verifier that takes the first member, or resolves every member, fails here.",
+      "observed": "verified",
+      "status": 200,
+      "identity": "key-set:https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "info"
+    },
+    {
+      "id": "G02",
+      "name": "Grease: unreferenced Signature-Agent member, placed last",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol PR #175 (\"MUST ignore any member that is not referenced by a signature\")",
+      "observed": "verified",
+      "status": 200,
+      "identity": "key-set:https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "info"
+    },
+    {
+      "id": "G03",
+      "name": "Grease: second signature with unknown keyid, placed first",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#multiple-signatures; PR #175 Greasing",
+      "note": "The grease signature has its own label and member, an unknown keyid and random bytes. A verifier that checks only the first signature, or rejects the request if any signature fails, fails here.",
+      "observed": "verified",
+      "status": 200,
+      "identity": "key-set:https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "info"
+    },
+    {
+      "id": "G04",
+      "name": "Grease: second signature with unknown keyid, placed last",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#multiple-signatures; PR #175 Greasing",
+      "observed": "verified",
+      "status": 200,
+      "identity": "key-set:https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "info"
+    },
+    {
+      "id": "G07",
+      "name": "Grease: second signature with unknown keyid and a different registered alg (rsa-pss-sha512), placed first",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol#multiple-signatures; PR #175 Greasing",
+      "note": "As G03, but the grease signature does not share the real signature's algorithm. Separates \"rejects any second signature\" from \"cannot choose between two signatures with one algorithm\".",
+      "observed": "verified",
+      "status": 200,
+      "identity": "key-set:https://gist.githubusercontent.com/frostyhand/8adfbb713e6eafdda41e52e1495587e8/raw/8655c674cecd97558703a2129715f3c502b50179/storeware-wba-live-test.json",
+      "result": "info"
+    },
+    {
+      "id": "G05",
+      "name": "Grease: key set lists a JWK with unknown kty before the real key",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol PR #175 Greasing; RFC 7517 Section 5 (ignore JWKs with a kty not understood)",
+      "note": "keys file has no \"greaseKty\" URL",
+      "result": "n/a"
+    },
+    {
+      "id": "G06",
+      "name": "Grease: key set lists an Ed25519 JWK with unknown alg before the real key",
+      "expected": "verified",
+      "scoring": "interpretation",
+      "ref": "draft-ietf-webbotauth-httpsig-protocol PR #175 Greasing",
+      "note": "keys file has no \"greaseAlg\" URL",
+      "result": "n/a"
+    }
+  ]
+}

@@ -142,4 +142,47 @@ export const CASES = [
     ref: `${DRAFT}#key-distribution-and-discovery ("MUST treat all other HTTP status codes as discovery failures")`,
     build: (k) => ({ key: k.A.ed, agent: k.A.non200 }),
   },
+  // Greasing (webbotauth/draft-ietf-webbotauth-httpsig-protocol PR #175, issue
+  // #169). The main-branch text has no MUST for these yet, so they are reported,
+  // not scored, until the greasing text lands.
+  {
+    id: 'G01', dictionaryOnly: true, name: 'Grease: unreferenced Signature-Agent member, placed first',
+    expected: 'verified', scoring: 'interpretation', ref: `${DRAFT} PR #175 ("MUST ignore any member that is not referenced by a signature")`,
+    note: 'The extra member points at an unresolvable .invalid host. A verifier that takes the first member, or resolves every member, fails here.',
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, greaseMember: 'first' }),
+  },
+  {
+    id: 'G02', dictionaryOnly: true, name: 'Grease: unreferenced Signature-Agent member, placed last',
+    expected: 'verified', scoring: 'interpretation', ref: `${DRAFT} PR #175 ("MUST ignore any member that is not referenced by a signature")`,
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, greaseMember: 'last' }),
+  },
+  {
+    id: 'G03', dictionaryOnly: true, name: 'Grease: second signature with unknown keyid, placed first',
+    expected: 'verified', scoring: 'interpretation', ref: `${DRAFT}#multiple-signatures; PR #175 Greasing`,
+    note: 'The grease signature has its own label and member, an unknown keyid and random bytes. A verifier that checks only the first signature, or rejects the request if any signature fails, fails here.',
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, greaseSignature: 'first' }),
+  },
+  {
+    id: 'G04', dictionaryOnly: true, name: 'Grease: second signature with unknown keyid, placed last',
+    expected: 'verified', scoring: 'interpretation', ref: `${DRAFT}#multiple-signatures; PR #175 Greasing`,
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, greaseSignature: 'last' }),
+  },
+  {
+    id: 'G07', dictionaryOnly: true, name: 'Grease: second signature with unknown keyid and a different registered alg (rsa-pss-sha512), placed first',
+    expected: 'verified', scoring: 'interpretation', ref: `${DRAFT}#multiple-signatures; PR #175 Greasing`,
+    note: 'As G03, but the grease signature does not share the real signature\'s algorithm. Separates "rejects any second signature" from "cannot choose between two signatures with one algorithm".',
+    build: (k) => ({ key: k.A.ed, agent: k.A.url, greaseSignature: 'first', greaseAlg: 'rsa-pss-sha512' }),
+  },
+  {
+    id: 'G05', name: 'Grease: key set lists a JWK with unknown kty before the real key',
+    expected: 'verified', scoring: 'interpretation', needs: ['directory'], needsUrl: 'greaseKty',
+    ref: `${DRAFT} PR #175 Greasing; RFC 7517 Section 5 (ignore JWKs with a kty not understood)`,
+    build: (k) => ({ key: k.A.ed, agent: k.A.greaseKty }),
+  },
+  {
+    id: 'G06', name: 'Grease: key set lists an Ed25519 JWK with unknown alg before the real key',
+    expected: 'verified', scoring: 'interpretation', needs: ['directory'], needsUrl: 'greaseAlg',
+    ref: `${DRAFT} PR #175 Greasing`,
+    build: (k) => ({ key: k.A.ed, agent: k.A.greaseAlg }),
+  },
 ];

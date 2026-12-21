@@ -12,13 +12,28 @@
 //   /redirect/<set>.json               301 to /<set>.json
 //   /status/<code>/<set>.json          <code>, with the valid key set as body
 //   /slow/<seconds>/<set>.json         delays, then 200
+//   /grease-kty/<set>.json             200, the key set with a JWK of unknown kty first
+//   /grease-alg/<set>.json             200, the key set with an Ed25519 JWK of unknown alg first
 //   /_log                              GET: fetch log as JSON; DELETE: clears it
 import { createServer as createHttps } from 'node:https';
 import { createServer as createHttp } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
 
 const MEDIA = 'application/http-message-signatures-directory+json';
+
+// Greasing (draft PR #175): a directory MAY include a JWK with an unrecognized
+// kty or alg, and a verifier ignores it (RFC 7517 Section 5).
+const rand = (n) => randomBytes(n).toString('base64url');
+const graft = (body, extra) => {
+  const set = JSON.parse(body);
+  return Buffer.from(JSON.stringify({ ...set, keys: [extra(), ...(set.keys ?? [])] }));
+};
+export const GREASE_JWK = {
+  kty: () => ({ kty: `GREASE-${rand(4)}`, kid: rand(32), use: 'sig', k: rand(32) }),
+  alg: () => ({ kty: 'OKP', crv: 'Ed25519', x: rand(32), kid: rand(32), use: 'sig', alg: `GREASE-${rand(4)}` }),
+};
 
 export function createHandler({ setsDir, scheme, log }) {
   const keySet = (name) => {
@@ -49,6 +64,10 @@ export function createHandler({ setsDir, scheme, log }) {
     if ((m = url.pathname.match(/^\/status\/(\d{3})\/([a-z0-9-]+)\.json$/)) && keySet(m[2])) {
       res.writeHead(Number(m[1]), { 'content-type': 'application/json' });
       return res.end(keySet(m[2]));
+    }
+    if ((m = url.pathname.match(/^\/grease-(kty|alg)\/([a-z0-9-]+)\.json$/)) && keySet(m[2])) {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'max-age=60' });
+      return res.end(graft(keySet(m[2]), GREASE_JWK[m[1]]));
     }
     if ((m = url.pathname.match(/^\/slow\/(\d+)\/([a-z0-9-]+)\.json$/)) && keySet(m[2])) {
       await new Promise((r) => setTimeout(r, Math.min(Number(m[1]), 120) * 1000));

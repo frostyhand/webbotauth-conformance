@@ -28,6 +28,7 @@ for (const c of CASES) {
     const shown = x.result === 'info' ? `info: ${x.observed}` : sym[x.result];
     return x.outcomeNote ? `${shown} (${x.observed})` : shown;
   });
+  if (cells.every((x) => x === '')) continue; // case added after this round
   lines.push(`| ${c.id} ${c.name} | ${cells.join(' | ')} |`);
 }
 lines.push(`| **Scored** | ${v.map((r) => { const n = (k) => r.results.filter((x) => x.result === k).length; return `${n('pass')} pass, ${n('fail')} fail`; }).join(' | ')} |`, '',
