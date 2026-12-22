@@ -3,8 +3,9 @@
 // suite's opt-in headers.
 //
 // The library verifies signatures but leaves key lookup to the caller. The
-// resolver below follows the current draft: the Signature-Agent member value is
-// fetched directly as a JWK Set, and the key is chosen by keyid within that set.
+// resolver below follows the current draft: the Signature-Agent member value,
+// with any query dropped, is fetched directly as a JWK Set, and the key is
+// chosen by keyid within that set.
 // Because that lookup is written here and not in the library, run the suite
 // against this adapter with --skip-directory when the point is to test the
 // library: D cases would test this file. (`wbac quickstart --demo` keeps the D
@@ -22,12 +23,16 @@ let lookupFailed = false;
 
 class KeyLookupError extends Error {}
 
+// The identifier is the member value with any query discarded. It is also the URL
+// to fetch, so a client cannot choose which response stands for the identifier.
+const identifier = (uri) => uri?.split('?')[0];
+
 async function resolver(candidate) {
   try { return await resolve(candidate); } catch (e) { if (e instanceof KeyLookupError) lookupFailed = true; throw e; }
 }
 
 async function resolve(candidate) {
-  const uri = candidate.signatureAgent?.uri;
+  const uri = identifier(candidate.signatureAgent?.uri);
   if (!uri) throw new KeyLookupError('no usable Signature-Agent member');
   if (!uri.startsWith('https://')) throw new KeyLookupError('Signature-Agent must use https');
   let jwks;
@@ -51,8 +56,7 @@ createServer(async (req, res) => {
   try {
     const result = await verify(new Request(url, { headers }), { resolver });
     outcome = 'verified';
-    // The identifier is the resolved URL with any query discarded.
-    identity = result.signatureAgent?.uri?.split('?')[0];
+    identity = identifier(result.signatureAgent?.uri);
   } catch (e) {
     outcome = lookupFailed || e instanceof KeyLookupError || e?.cause instanceof KeyLookupError ? 'unverified' : 'invalid';
     reason = String(e?.message ?? e).slice(0, 200);

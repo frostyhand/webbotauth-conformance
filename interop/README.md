@@ -20,7 +20,7 @@ interop/setup-pki.sh                      # local test CA and a certificate for 
 docker compose -f interop/compose.yaml up -d --build
 ```
 
-`keys/local-a.private.json` and `keys/local-b.private.json` are the same keys with URLs on `https://dir.wbac.test/` (`/a.json`, `/b.json`, `/redirect/a.json`, `/status/203/a.json`). Then:
+`keys/local-a.private.json` and `keys/local-b.private.json` are the same keys with URLs on `https://dir.wbac.test/` (`/a.json`, `/b.json`, `/redirect/a.json`, `/status/203/a.json`, and `/query-variant/a.json` as `queryVariant`). Then:
 
 ```bash
 node interop/run-verifiers.mjs            # all targets in interop/targets.mjs

@@ -6,7 +6,7 @@
 //           RFC 9421; "interpretation" cases are reported but not scored.
 // needs:    "identity" if the verifier must report which identifier it resolved;
 //           "directory" if the case tests the verifier's own key-directory handling.
-// needsUrl: a key-set variant the keys file must provide (redirect, non200).
+// needsUrl: a key-set variant the keys file must provide (redirect, non200, queryVariant).
 //
 // Section references are anchors in draft-ietf-webbotauth-httpsig-protocol
 // (main branch, 4 December 2026), so they survive renumbering.
@@ -141,6 +141,14 @@ export const CASES = [
     expected: 'unverified', scoring: 'scored', needs: ['directory'], needsUrl: 'non200',
     ref: `${DRAFT}#key-distribution-and-discovery ("MUST treat all other HTTP status codes as discovery failures")`,
     build: (k) => ({ key: k.A.ed, agent: k.A.non200 }),
+  },
+  {
+    id: 'D07', name: 'Query dropped from the key set request, not only from the identifier',
+    expected: 'verified', scoring: 'scored', needs: ['directory'], needsUrl: 'queryVariant',
+    ref: `${DRAFT}#key-distribution-and-discovery ("The verifier fetches the identifier itself, so the query is dropped from both the identifier and the request")`,
+    note: 'Main branch text since 22 December 2026 (issue #154, PR #170). Draft -01 said to fetch the value as sent, so a verifier built to -01 fails here. The key set is empty when fetched with a query.',
+    expectIdentity: (k) => k.A.queryVariant,
+    build: (k) => ({ key: k.A.ed, agent: k.A.queryVariant + '?wbac=1' }),
   },
   // Greasing (webbotauth/draft-ietf-webbotauth-httpsig-protocol PR #175, issue
   // #169). The main-branch text has no MUST for these yet, so they are reported,

@@ -14,6 +14,7 @@
 //   /slow/<seconds>/<set>.json         delays, then 200
 //   /grease-kty/<set>.json             200, the key set with a JWK of unknown kty first
 //   /grease-alg/<set>.json             200, the key set with an Ed25519 JWK of unknown alg first
+//   /query-variant/<set>.json          200, the key set; with any query, 200 and an empty key set
 //   /_log                              GET: fetch log as JSON; DELETE: clears it
 import { createServer as createHttps } from 'node:https';
 import { createServer as createHttp } from 'node:http';
@@ -68,6 +69,10 @@ export function createHandler({ setsDir, scheme, log }) {
     if ((m = url.pathname.match(/^\/grease-(kty|alg)\/([a-z0-9-]+)\.json$/)) && keySet(m[2])) {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'max-age=60' });
       return res.end(graft(keySet(m[2]), GREASE_JWK[m[1]]));
+    }
+    if ((m = url.pathname.match(/^\/query-variant\/([a-z0-9-]+)\.json$/)) && keySet(m[1])) {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'max-age=60' });
+      return res.end(url.search ? '{"keys":[]}\n' : keySet(m[1]));
     }
     if ((m = url.pathname.match(/^\/slow\/(\d+)\/([a-z0-9-]+)\.json$/)) && keySet(m[2])) {
       await new Promise((r) => setTimeout(r, Math.min(Number(m[1]), 120) * 1000));

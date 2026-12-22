@@ -15,7 +15,7 @@ Disclosure: Storeware is operated by the author of this suite. It is included be
 2. **Uncovered `Signature-Agent` (S06).** Both verifiers accept a request whose `Signature-Agent` is present but not covered by the signature. The draft puts the obligation on the signer ("MUST be signed") and does not say what a verifier should do, so this is reported, not scored. Because the member is what the verifier fetches keys from, an uncovered member can be swapped in transit; it may be worth a sentence in the draft.
 3. **Lifetimes over 24 hours (S10).** The library accepts a 48-hour signature; Storeware refuses it. The draft only recommends 24 hours, so both are allowed, and verifiers will differ.
 4. **Identity and key lookup (D01 to D03).** Storeware reports the full key-set URL as the identity, gives two key sets on the same host two identities, and refuses a key learned from one directory when the request asserts another, as the draft's (URL, key) rule requires.
-5. **Query strings (D04).** Storeware verifies a request whose `Signature-Agent` has an added query and attributes it to the URL without the query. Whether the query belongs to the identifier is open in the draft's issue 154.
+5. **Query strings (D04).** Storeware verifies a request whose `Signature-Agent` has an added query and attributes it to the URL without the query. Whether the query belongs to the identifier was open in the draft's issue 154 at the time of this run. Update, 22 December 2026: issue 154 is closed. The main branch now says the verifier drops the query from both the identifier and the request (PR #170). D04 does not check the request, so case D07 was added for it; neither verifier has been run against D07 yet.
 
 ## Cloudflare's production verifier
 

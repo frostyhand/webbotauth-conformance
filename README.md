@@ -2,7 +2,7 @@
 
 An open, implementation-neutral conformance suite for **verifiers** of [Web Bot Auth](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/), the IETF draft that lets automated clients (crawlers, bots and agents) sign HTTP requests with [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421) message signatures and publish their keys in a directory.
 
-**Status: prototype.** The runner has 29 verifier cases (7 of them greasing cases, see [results/2026-12-grease](results/2026-12-grease/README.md)) and a checker for signed requests from clients. The December 2026 interop round ran it against all 15 implementations listed in the draft: see [results/2026-12/FINDINGS.md](results/2026-12/FINDINGS.md) and [MATRIX.md](results/2026-12/MATRIX.md), and [interop/](interop/README.md) to reproduce. The first runs (November 2026) are in [results/](results/README.md). The full plan is in [PLAN.md](PLAN.md). Comments and issues are welcome.
+**Status: prototype.** The runner has 30 verifier cases (7 of them greasing cases, see [results/2026-12-grease](results/2026-12-grease/README.md)) and a checker for signed requests from clients. The December 2026 interop round ran it against all 15 implementations listed in the draft: see [results/2026-12/FINDINGS.md](results/2026-12/FINDINGS.md) and [MATRIX.md](results/2026-12/MATRIX.md), and [interop/](interop/README.md) to reproduce. The first runs (November 2026) are in [results/](results/README.md). The full plan is in [PLAN.md](PLAN.md). Comments and issues are welcome.
 
 ## Quick start (nothing to host)
 
@@ -23,7 +23,7 @@ node bin/wbac.mjs quickstart --target http://localhost:8080/protected
 
 Without `--target`, the directory stays up and the command prints the keys files to use with `wbac run`. The keys and the CA are kept in `.wbac/` between runs, so the CA only has to be trusted once. To serve the key sets to verifiers on other machines (at a hackathon table, say), pass `--host` with a name or address they can reach; the certificate is reissued for it.
 
-The directory also serves the misbehaving variants the D cases need (a redirect, a non-200 status) and logs every fetch at `/_log`, so you can see what your verifier actually fetched.
+The directory also serves the misbehaving variants the D cases need (a redirect, a non-200 status, a key set that changes when fetched with a query) and logs every fetch at `/_log`, so you can see what your verifier actually fetched.
 
 ## Host your own key sets
 
@@ -56,7 +56,7 @@ The failures that matter in production are mostly not in the signature maths. Th
 
 1. **A runner** that tests any verifier as a black box over HTTP, so the same suite runs against a CDN rule, a web server module or an application library in any language.
 2. **A vector corpus** in one machine-readable format: the draft's Appendix E, the published positive vectors, negative cases written from the draft text, and new cases for both registered algorithms (`ed25519`, `rsa-pss-sha512`), validity windows and clock skew. Each case cites the section of the draft it tests.
-3. **A scripted key-directory server** that the runner points signers at, to test the dynamic rules: well-known and arbitrary-URL key sets (section 4.5), query spellings (section 5.5, issue 154), refresh, negative caching and coalescing (Appendix C), rotation and removal (section 4.4), and failing or slow key hosts (section 6.10).
+3. **A scripted key-directory server** that the runner points signers at, to test the dynamic rules: well-known and arbitrary-URL key sets (section 4.5), query spellings (section 5.5: the query is dropped from both the identifier and the request), refresh, negative caching and coalescing (Appendix C), rotation and removal (section 4.4), and failing or slow key hosts (section 6.10).
 4. **CI integration**: a container image and a GitHub Action, plus adapters for the open implementations listed in the draft.
 5. **An interoperability report** across willing implementations, with defects reported privately to maintainers first, and unclear text raised with the working group.
 

@@ -38,4 +38,4 @@ Scored: 11 pass, 0 fail. Also 3 reported only, 0 not applicable, 0 errors.
 | D01 Identity is the resolved key-set URL, not its origin | verified | verified, HTTP 200 | pass |  |
 | D02 Two key sets on one shared host get two identities | verified | verified, HTTP 200 | pass |  |
 | D03 Key learned from directory A, request asserts directory B | unverified | rejected (status only), HTTP 401 | pass | Runs after S01, so a verifier that caches keys by keyid alone has already seen this key. |
-| D04 Signature-Agent URL with an added query string | verified | verified, HTTP 200 | info | Whether the query is part of the identifier is open in issue 154. Reported, not scored. |
+| D04 Signature-Agent URL with an added query string | verified | verified, HTTP 200 | info | Whether the query is part of the identifier was open in issue 154 at the time of this run (settled 22 December 2026, PR #170). Reported, not scored. |

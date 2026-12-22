@@ -66,14 +66,14 @@ function ensureKeys(work, base) {
       priv = g.priv;
       writeFileSync(join(setsDir, `${name}.json`), JSON.stringify(g.jwks, null, 2) + '\n');
     }
-    const { url, redirect, non200, greaseKty, greaseAlg, ...material } = priv;
+    const { url, redirect, non200, queryVariant, greaseKty, greaseAlg, ...material } = priv;
     const pubFile = join(setsDir, `${name}.json`);
     if (!existsSync(pubFile)) {
       // Rebuild the public set from the private keys: drop the private members.
       const pub = Object.values(material).map(({ d, p, q, dp, dq, qi, key_ops, ext, ...k }) => ({ ...k, use: 'sig' }));
       writeFileSync(pubFile, JSON.stringify({ keys: pub }, null, 2) + '\n');
     }
-    const entry = { url: `${base}/${name}.json`, redirect: `${base}/redirect/${name}.json`, non200: `${base}/status/203/${name}.json`, greaseKty: `${base}/grease-kty/${name}.json`, greaseAlg: `${base}/grease-alg/${name}.json`, ...material };
+    const entry = { url: `${base}/${name}.json`, redirect: `${base}/redirect/${name}.json`, non200: `${base}/status/203/${name}.json`, queryVariant: `${base}/query-variant/${name}.json`, greaseKty: `${base}/grease-kty/${name}.json`, greaseAlg: `${base}/grease-alg/${name}.json`, ...material };
     writeFileSync(privFile, JSON.stringify(entry, null, 2) + '\n', { mode: 0o600 });
     keys[name.toUpperCase()] = entry;
   }
